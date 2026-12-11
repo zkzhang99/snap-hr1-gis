@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Who Pays for H.R.1? SNAP’s Cost Shift and Food Access in Washington, DC</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-c2e55264ed47ce3b2e0326a2269f9400.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script async="" src="https://hypothes.is/embed.js"></script>
+<script>
+  window.document.addEventListener("DOMContentLoaded", function (_event) {
+    document.body.classList.add('hypothesis-enabled');
+  });
+</script>
+
+
+<meta name="citation_title" content="Who Pays for H.R.1? SNAP&amp;amp;#039;s Cost Shift and Food Access in Washington, DC">
+<meta name="citation_author" content="Zike(Kathy) Zhang">
+<meta name="citation_language" content="en">
+<meta name="citation_reference" content="citation_title=Snap_qc: Code and data for modeling SNAP payment errors;,citation_author=Eric Giannella;,citation_publication_date=2026;,citation_cover_date=2026;,citation_year=2026;,citation_publisher=https://github.com/giannella/snap_qc;">
+<meta name="citation_reference" content="citation_title=Historical SNAP retailer locator data, 2005–2025;,citation_author=USDA Food and Nutrition Service;,citation_publication_date=2026;,citation_cover_date=2026;,citation_year=2026;,citation_publisher=https://www.fns.usda.gov/snap/retailer-locator/data;">
+<meta name="citation_reference" content="citation_title=Wards from 2022;,citation_author=DC Office of the Chief Technology Officer;,citation_publication_date=2022;,citation_cover_date=2022;,citation_year=2022;,citation_publisher=https://opendata.dc.gov/datasets/c5cd8b40fb784548a6680aead5f919ed_53;">
+<meta name="citation_reference" content="citation_title=SNAP payment error;,citation_author=Texas A&amp;amp;amp;M Public Economics Research Center;,citation_publication_date=2025;,citation_cover_date=2025;,citation_year=2025;,citation_publisher=https://perc.tamu.edu/blog/2025/12/snap-payment-error.html;">
+</head>
+
+<body class="quarto-light">
+
+<header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Who Pays for H.R.1? SNAP’s Cost Shift and Food Access in Washington, DC</h1>
+          </div>
+
+    
+    <div class="quarto-title-meta-container">
+      <div class="quarto-title-meta-column-start">
+            <div class="quarto-title-meta-author">
+          <div class="quarto-title-meta-heading">Author</div>
+          <div class="quarto-title-meta-heading">Affiliation</div>
+          
+                <div class="quarto-title-meta-contents">
+            <p class="author">Zike(Kathy) Zhang </p>
+          </div>
+                <div class="quarto-title-meta-contents">
+                    <p class="affiliation">
+                        Georgetown University McCourt School of Public Policy
+                      </p>
+                  </div>
+                    </div>
+        
+        <div class="quarto-title-meta">
+
+                      
+          
+                
+              </div>
+      </div>
+      <div class="quarto-title-meta-column-end quarto-other-formats-target">
+      <div class="quarto-alternate-formats"><div class="quarto-title-meta-heading">Other Formats</div><div class="quarto-title-meta-contents"><p><a href="index.docx"><i class="bi bi-file-word"></i>MS Word</a></p></div><div class="quarto-title-meta-contents"><p><a href="index-meca.zip" data-meca-link="true"><i class="bi bi-archive"></i>MECA Bundle</a></p></div></div></div>
+    </div>
+
+
+
+    <div class="quarto-other-links-text-target">
+    </div>  </div>
+</header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
+  <li><a href="#hypotheses" id="toc-hypotheses" class="nav-link" data-scroll-target="#hypotheses">Hypotheses</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+  <li><a href="#initial-evidence" id="toc-initial-evidence" class="nav-link" data-scroll-target="#initial-evidence">Initial Evidence</a>
+  <ul class="collapse">
+  <li><a href="#where-the-cost-burden-falls" id="toc-where-the-cost-burden-falls" class="nav-link" data-scroll-target="#where-the-cost-burden-falls">Where the cost burden falls</a></li>
+  <li><a href="#where-snap-households-can-buy-food-in-dc" id="toc-where-snap-households-can-buy-food-in-dc" class="nav-link" data-scroll-target="#where-snap-households-can-buy-food-in-dc">Where SNAP households can buy food in DC</a></li>
+  </ul></li>
+  <li><a href="#formal-hypothesis-tests" id="toc-formal-hypothesis-tests" class="nav-link" data-scroll-target="#formal-hypothesis-tests">Formal Hypothesis Tests</a>
+  <ul class="collapse">
+  <li><a href="#layer-1-global-morans-i" id="toc-layer-1-global-morans-i" class="nav-link" data-scroll-target="#layer-1-global-morans-i">Layer 1: Global Moran’s I</a></li>
+  <li><a href="#layer-2-grocery-stores-vs.-snap-households-h2" id="toc-layer-2-grocery-stores-vs.-snap-households-h2" class="nav-link" data-scroll-target="#layer-2-grocery-stores-vs.-snap-households-h2">Layer 2: Grocery stores vs.&nbsp;SNAP households (H2)</a></li>
+  <li><a href="#layer-2-pair-correlation-function-h3" id="toc-layer-2-pair-correlation-function-h3" class="nav-link" data-scroll-target="#layer-2-pair-correlation-function-h3">Layer 2: Pair correlation function (H3)</a></li>
+  </ul></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  <li><a href="#roadmap" id="toc-roadmap" class="nav-link" data-scroll-target="#roadmap">Roadmap</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="quarto-alternate-notebooks"><h2>Notebooks</h2><ul><li><a href="notebooks/codes-preview.html"><i class="bi bi-journal-code"></i>Who Pays for H.R.1? SNAP's Cost Shift and Food Access in Washington, DC</a></li></ul></div></nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content quarto-banner-title-block" id="quarto-document-content">
+
+
+
+  
+
+
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>The Supplemental Nutrition Assistance Program (SNAP) is the largest food assistance program in the United States. For most of its history, the federal government has paid the full cost of SNAP benefits, while states have shared only the cost of administering the program. H.R.1, the One Big Beautiful Bill Act signed in July 2025, changes this arrangement. Starting in fiscal year 2028, states with a payment error rate of 6% or higher must pay between 5% and 15% of their SNAP benefit costs, depending on how high their error rate is <span class="citation" data-cites="perc2025">(<a href="#ref-perc2025" role="doc-biblioref">Texas A&amp;M Public Economics Research Center 2025</a>)</span>. States will also pay a larger share of administrative costs.</p>
+<p>This shift turns a federal program into a new fiscal risk for states, and that risk is unlikely to be spread evenly. Payment error rates vary widely across states, so some states will face large new costs while others will face none. If high-burden states are concentrated in particular regions, the cost shift could put pressure on entire regional budgets at once, rather than on a few isolated states.</p>
+<p>This project asks where H.R.1’s burden will fall, and who it may affect most. It does so in two layers. The first layer uses state-level data to test whether projected cost-share tiers are spatially clustered. The second layer zooms in on Washington, DC, which falls into the highest tier with an FY2024 error rate of 17.4%. Within DC, I test whether SNAP households, especially those in Wards 7 and 8 east of the Anacostia River, have access to full grocery stores in proportion to where they live. If fiscal pressure leads states to tighten SNAP or reduce spending, the households with the fewest places to use their benefits may be the most exposed.</p>
+<p>This topic connects to my broader work on how federal benefit changes are implemented at the state level. Spatial methods add something that state-by-state comparisons miss: they show whether burdens and gaps cluster geographically, and whether they fall on places that are already disadvantaged.</p>
+</section>
+<section id="hypotheses" class="level2">
+<h2 class="anchored" data-anchor-id="hypotheses">Hypotheses</h2>
+<p>This project tests three hypotheses across two spatial scales.</p>
+<p><strong>H1 (state level, areal data).</strong> H.R.1 cost-share tiers are positively spatially autocorrelated: neighboring states tend to fall into similar tiers, so the burden of the cost shift is geographically concentrated rather than randomly distributed.</p>
+<p><strong>H2 (DC, point data, first-order).</strong> Full grocery stores in Wards 7 and 8 are fewer than SNAP household demand would predict. This is a first-order hypothesis: it concerns the intensity of grocery stores in a particular area, compared with the intensity of SNAP households.</p>
+<p><strong>H3 (DC, point data, second-order).</strong> Full grocery stores are more clustered with each other than SNAP retailers overall. This is a second-order hypothesis: it concerns the interaction between points, measured with the pair correlation function.</p>
+<p>H2 is the central hypothesis of the DC analysis. H3 tests an alternative explanation for any gap found in H2: whether grocery stores are simply concentrated in a few clusters elsewhere in the city.</p>
+</section>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p><strong>State payment error rates and benefit issuance.</strong> FY2024 SNAP payment error rates and total benefit issuance by state come from the USDA Food and Nutrition Service (FNS), as compiled in Eric Giannella’s open-source <em>snap_qc</em> repository <span class="citation" data-cites="giannella_snapqc">(<a href="#ref-giannella_snapqc" role="doc-biblioref">Giannella 2026</a>)</span>. I assign each state to its H.R.1 cost-share tier (0%, 5%, 10%, or 15%) and estimate its yearly cost as the tier multiplied by its FY2024 benefit issuance. State boundaries come from the <code>spData</code> R package and are projected to EPSG:5070.</p>
+<p><strong>SNAP-authorized retailers.</strong> Retailer locations come from the USDA FNS <em>Historical SNAP Retailer Locator Data, 2005–2025</em> <span class="citation" data-cites="usda_retailers">(<a href="#ref-usda_retailers" role="doc-biblioref">USDA Food and Nutrition Service 2026</a>)</span>, which lists every store authorized to accept SNAP, with its coordinates, store type, and authorization and end dates. I keep stores in DC that were still authorized at the end of 2025, drop records with failed geocodes (coordinates of 0, 0), and keep one record per store. I define <em>full grocery stores</em> as those classified as Supermarket, Super Store, or Large Grocery Store.</p>
+<p><strong>DC ward boundaries.</strong> Ward boundaries from 2022 come from DC Open Data <span class="citation" data-cites="dc_wards">(<a href="#ref-dc_wards" role="doc-biblioref">DC Office of the Chief Technology Officer 2022</a>)</span>.</p>
+<p><strong>SNAP households.</strong> The number of households that received SNAP in the past 12 months comes from the 2019–2023 American Community Survey (table B22003), at the census tract level, accessed with the <code>tidycensus</code> package. To build an intensity function, I place one random point per 10 SNAP households within each tract and estimate a kernel density surface from these points.</p>
+<p>All DC data are projected to EPSG:3857 for analysis with <code>spatstat</code>.</p>
+<p><strong>Missing values and exclusions.</strong> No state in the analysis had a missing payment error rate in FY2024, so no imputation was needed. States in the lowest tier have a true cost share of 0%, not a missing value. Alaska, Hawaii, and U.S. territories were excluded because they have no contiguous neighbors, leaving 49 units (the 48 contiguous states and DC). Had any contiguous state been missing, I would have imputed its value as the mean of its neighbors rather than as zero, since a zero would create an artificially low observation and bias Moran’s I.</p>
+</section>
+<section id="initial-evidence" class="level2">
+<h2 class="anchored" data-anchor-id="initial-evidence">Initial Evidence</h2>
+<section id="where-the-cost-burden-falls" class="level3">
+<h3 class="anchored" data-anchor-id="where-the-cost-burden-falls">Where the cost burden falls</h3>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-hr1-map" class="cell" data-fig-width="9" data-fig-height="6">
+<div class="cell-output cell-output-display">
+<div id="fig-hr1-map" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hr1-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-codes-fig-hr1-map-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Projected H.R.1 SNAP cost-share tier by state, based on FY2024 payment error rates (cost sharing begins in FY2028)."><img src="index_files/figure-html/notebooks-codes-fig-hr1-map-output-2.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hr1-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Projected H.R.1 SNAP cost-share tier by state, based on FY2024 payment error rates (cost sharing begins in FY2028).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><a href="#fig-hr1-map" class="quarto-xref">Figure&nbsp;1</a> maps each state’s projected cost-share tier. Under FY2024 error rates, 20 of the 49 jurisdictions would fall into the highest (15%) tier, adding about $11.4 billion a year to state budgets. The highest tiers appear concentrated along the East Coast and in the South, while many states in the Mountain West and Upper Midwest would pay nothing. DC, with an error rate of 17.4%, falls into the highest tier.</p>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-hr1-lisa" class="cell" data-fig-width="9" data-fig-height="6">
+<div class="cell-output cell-output-display">
+<div id="fig-hr1-lisa" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hr1-lisa-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-codes-fig-hr1-lisa-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Local Moran’s I (LISA) of cost-share tiers. High-High states are high-burden states surrounded by high-burden neighbors (permutation p < 0.05)."><img src="index_files/figure-html/notebooks-codes-fig-hr1-lisa-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hr1-lisa-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Local Moran’s I (LISA) of cost-share tiers. High-High states are high-burden states surrounded by high-burden neighbors (permutation p &lt; 0.05).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><a href="#fig-hr1-lisa" class="quarto-xref">Figure&nbsp;2</a> uses local Moran’s I to identify which states form significant clusters. The clearest cluster is a low-burden one: Idaho, Wyoming, and South Dakota fall into the 0% tier and are surrounded by neighbors that also face little or no cost share (Low-Low). Montana and Minnesota, which fall into the 10% tier, appear as High-Low outliers next to this low-burden region. No state forms a significant High-High cluster: although high-burden states appear concentrated along the East Coast and in the South, their neighbors are mixed enough that no single state stands out locally. Because local Moran’s I runs a separate test for each of the 49 units, a few significant results could arise by chance, so these local patterns should be read with caution. The global test in the next section assesses whether the burden is clustered overall.</p>
+</section>
+<section id="where-snap-households-can-buy-food-in-dc" class="level3">
+<h3 class="anchored" data-anchor-id="where-snap-households-can-buy-food-in-dc">Where SNAP households can buy food in DC</h3>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-dc-map" class="cell" data-fig-width="7" data-fig-height="8">
+<div class="cell-output cell-output-display">
+<div id="fig-dc-map" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dc-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-codes-fig-dc-map-output-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: SNAP-authorized retailers in Washington, DC (active as of December 2025). Full grocery stores are shown in orange; Wards 7 and 8 are outlined."><img src="index_files/figure-html/notebooks-codes-fig-dc-map-output-2.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dc-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: SNAP-authorized retailers in Washington, DC (active as of December 2025). Full grocery stores are shown in orange; Wards 7 and 8 are outlined.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><a href="#fig-dc-map" class="quarto-xref">Figure&nbsp;3</a> shows every SNAP-authorized retailer in DC. Full grocery stores (orange) cluster in Northwest and downtown DC. In Wards 7 and 8, east of the Anacostia River, most SNAP retailers are convenience and small grocery stores.</p>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-dc-intensity" class="cell" data-fig-width="7" data-fig-height="8">
+<div class="cell-output cell-output-display">
+<div id="fig-dc-intensity" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dc-intensity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-codes-fig-dc-intensity-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Estimated intensity of SNAP households in DC (ACS 2019–2023), with full grocery stores overlaid as points. Wards 7 and 8 are outlined."><img src="index_files/figure-html/notebooks-codes-fig-dc-intensity-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dc-intensity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Estimated intensity of SNAP households in DC (ACS 2019–2023), with full grocery stores overlaid as points. Wards 7 and 8 are outlined.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p><a href="#fig-dc-intensity" class="quarto-xref">Figure&nbsp;4</a> overlays full grocery stores on the estimated intensity of SNAP households. SNAP households are most concentrated in Wards 7 and 8, east of the Anacostia River, where the intensity surface is brightest. Yet only a handful of full grocery stores sit in these wards, while most are located in Northwest and downtown DC, where SNAP household intensity is much lower. These maps suggest a mismatch between where SNAP households live and where they can buy fresh food. The patterns could still arise by chance, so the next section tests them with Monte Carlo simulation.</p>
+</section>
+</section>
+<section id="formal-hypothesis-tests" class="level2">
+<h2 class="anchored" data-anchor-id="formal-hypothesis-tests">Formal Hypothesis Tests</h2>
+<p>All tests compare an observed statistic with its distribution under a null hypothesis, simulated 999 times. The p-value is the share of the 1,000 values (999 simulations plus the observed value) that are at least as extreme as the observed value.</p>
+<section id="layer-1-global-morans-i" class="level3">
+<h3 class="anchored" data-anchor-id="layer-1-global-morans-i">Layer 1: Global Moran’s I</h3>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-hr1-moran" class="cell" data-fig-width="7" data-fig-height="4.5">
+<div class="cell-output cell-output-display">
+<div id="fig-hr1-moran" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hr1-moran-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-codes-fig-hr1-moran-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5: Observed Moran’s I of cost-share tiers (dashed line) compared with 999 random permutations of tiers across states."><img src="index_files/figure-html/notebooks-codes-fig-hr1-moran-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hr1-moran-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Observed Moran’s I of cost-share tiers (dashed line) compared with 999 random permutations of tiers across states.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>Under the null hypothesis, cost-share tiers are randomly distributed across states. To simulate this, I randomly permute the tiers across the 49 units 999 times and compute Moran’s I each time, using queen contiguity with row-standardized weights. The simulated values center near zero, while the observed Moran’s I is 0.30 (<a href="#fig-hr1-moran" class="quarto-xref">Figure&nbsp;5</a>). Only one permutation exceeded it (p = 0.002). <strong>H1 is supported:</strong> neighboring states tend to fall into similar cost-share tiers.</p>
+</section>
+<section id="layer-2-grocery-stores-vs.-snap-households-h2" class="level3">
+<h3 class="anchored" data-anchor-id="layer-2-grocery-stores-vs.-snap-households-h2">Layer 2: Grocery stores vs.&nbsp;SNAP households (H2)</h3>
+<p>I test H2 in two ways. The first asks whether full grocery stores are underrepresented among SNAP retailers in Wards 7 and 8.</p>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-dc-rlabel" class="cell" data-fig-width="7" data-fig-height="4.5">
+<div class="cell-output cell-output-display">
+<div id="fig-dc-rlabel" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dc-rlabel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-codes-fig-dc-rlabel-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;6: Share of full grocery stores among SNAP retailers in Wards 7 and 8: observed (dashed line) vs.&nbsp;999 random-labelling simulations."><img src="index_files/figure-html/notebooks-codes-fig-dc-rlabel-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dc-rlabel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Share of full grocery stores among SNAP retailers in Wards 7 and 8: observed (dashed line) vs.&nbsp;999 random-labelling simulations.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>Under the null hypothesis of random labelling, whether a SNAP retailer is a full grocery store is unrelated to its location. I shuffle the “full grocery” label across all DC SNAP retailers 999 times. On average, 18.5% of retailers in Wards 7 and 8 would be full grocery stores, but the observed share is only 6.1% (<a href="#fig-dc-rlabel" class="quarto-xref">Figure&nbsp;6</a>). None of the simulations produced a share this low (p = 0.001).</p>
+<p>The second test compares grocery stores directly with SNAP household demand.</p>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-dc-mc" class="cell" data-fig-width="10" data-fig-height="4.5">
+<div class="cell-output cell-output-display">
+<div id="fig-dc-mc" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dc-mc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-codes-fig-dc-mc-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;7: Monte Carlo test against SNAP household intensity. Left: full grocery stores in Wards 7 and 8. Right: mean distance from SNAP households to the nearest full grocery store. Dashed lines mark observed values; bars show 999 simulations."><img src="index_files/figure-html/notebooks-codes-fig-dc-mc-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dc-mc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: Monte Carlo test against SNAP household intensity. Left: full grocery stores in Wards 7 and 8. Right: mean distance from SNAP households to the nearest full grocery store. Dashed lines mark observed values; bars show 999 simulations.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>Under this null hypothesis, full grocery stores are located in proportion to SNAP households. I simulate 999 point patterns with the same number of full grocery stores, using the SNAP household intensity from <a href="#fig-dc-intensity" class="quarto-xref">Figure&nbsp;4</a> as the intensity function. Two statistics are compared (<a href="#fig-dc-mc" class="quarto-xref">Figure&nbsp;7</a>):</p>
+<ul>
+<li><strong>Stores in Wards 7 and 8.</strong> The simulations place about 36 full grocery stores in Wards 7 and 8 on average, but only 6 are observed (p = 0.001).</li>
+<li><strong>Distance to the nearest store.</strong> SNAP households in DC live on average about 1.07 km from the nearest full grocery store, compared with about 0.71 km in the simulations (p = 0.001).</li>
+</ul>
+<p><strong>H2 is supported:</strong> relative to where SNAP households live, Wards 7 and 8 have far fewer full grocery stores than expected, and SNAP households must travel farther to reach one.</p>
+</section>
+<section id="layer-2-pair-correlation-function-h3" class="level3">
+<h3 class="anchored" data-anchor-id="layer-2-pair-correlation-function-h3">Layer 2: Pair correlation function (H3)</h3>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-dc-pcf" class="cell" data-fig-width="7" data-fig-height="4.5">
+<div class="cell-output cell-output-display">
+<div id="fig-dc-pcf" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dc-pcf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-codes-fig-dc-pcf-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;8: Pair correlation function of full grocery stores (solid line) with the envelope from 999 random relabellings (gray band). Distances are in EPSG:3857 units."><img src="index_files/figure-html/notebooks-codes-fig-dc-pcf-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dc-pcf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: Pair correlation function of full grocery stores (solid line) with the envelope from 999 random relabellings (gray band). Distances are in EPSG:3857 units.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>H3 asks whether full grocery stores cluster with each other more than SNAP retailers overall. Under the null hypothesis of random labelling, I relabel stores 999 times and compute the pair correlation function of full grocery stores each time. The observed function stays within the simulation envelope at nearly all distances (<a href="#fig-dc-pcf" class="quarto-xref">Figure&nbsp;8</a>), and a global DCLF test over distances of 200 to 4,000 units finds no significant difference (p = 0.137). <strong>H3 is not supported:</strong> full grocery stores are not unusually clustered with each other. The gap in Wards 7 and 8 reflects a regional shortage, not stores concentrating in a few clusters elsewhere.</p>
+</section>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>H.R.1’s cost shift will not fall evenly across the country. Based on FY2024 payment error rates, 20 of 49 jurisdictions in the contiguous United States would fall into the highest cost-share tier, adding roughly $11.4 billion a year to state budgets. These tiers are spatially clustered (Moran’s I = 0.30, p = 0.002). The clearest local cluster is a low-burden region in the Mountain West and northern Plains, while high-burden states are spread more broadly along the East Coast and in the South (<a href="#fig-hr1-map" class="quarto-xref">Figure&nbsp;1</a>, <a href="#fig-hr1-moran" class="quarto-xref">Figure&nbsp;5</a>, <a href="#fig-hr1-lisa" class="quarto-xref">Figure&nbsp;2</a>).</p>
+<p>DC falls into the highest tier, and within DC, access to full grocery stores does not match where SNAP households live. If full grocery stores were located in proportion to SNAP households, Wards 7 and 8 would be expected to have about 36 of them; they have only 6 (p = 0.001, <a href="#fig-dc-mc" class="quarto-xref">Figure&nbsp;7</a>). Among SNAP retailers in these wards, only 6.1% are full grocery stores, compared with 18.5% expected under random labelling (p = 0.001, <a href="#fig-dc-rlabel" class="quarto-xref">Figure&nbsp;6</a>). Across the city, SNAP households live on average about 1.07 km from the nearest full grocery store, compared with about 0.71 km expected if stores followed SNAP households (p = 0.001).</p>
+<p>The pair correlation function, in contrast, shows no evidence that full grocery stores cluster with each other more than other SNAP retailers do (p = 0.137, <a href="#fig-dc-pcf" class="quarto-xref">Figure&nbsp;8</a>). The gap in Wards 7 and 8 is therefore a regional shortage rather than a pattern of grocery stores concentrating elsewhere.</p>
+<p>Taken together, the two layers point to a compounding risk: the new fiscal pressure from H.R.1 falls on a jurisdiction where the households most reliant on SNAP already have the fewest places to buy fresh food. These results are descriptive and projected. They do not show that H.R.1 causes changes in food access, but they identify where its effects deserve the closest attention.</p>
+</section>
+<section id="roadmap" class="level2">
+<h2 class="anchored" data-anchor-id="roadmap">Roadmap</h2>
+<div class="quarto-embed-nb-cell">
+<div id="cell-fig-dc-trend" class="cell" data-fig-width="8" data-fig-height="4.5">
+<div class="cell-output cell-output-display">
+<div id="fig-dc-trend" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-dc-trend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/notebooks-codes-fig-dc-trend-output-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Figure&nbsp;9: Number of SNAP-authorized full grocery stores in Wards 7 and 8 vs.&nbsp;the rest of DC, counted on December 31 of each year."><img src="index_files/figure-html/notebooks-codes-fig-dc-trend-output-1.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dc-trend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: Number of SNAP-authorized full grocery stores in Wards 7 and 8 vs.&nbsp;the rest of DC, counted on December 31 of each year.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>These results are a first step, and several limitations point to next steps.</p>
+<p><strong>Projected rather than actual tiers.</strong> The cost-share tiers use FY2024 error rates, but FY2028 tiers will be based on FY2025 or FY2026 rates, and states have strong incentives to lower their error rates before then. A next step is to update the projection as new error rates are released and to test whether the spatial clustering persists.</p>
+<p><strong>Counts rather than capacity.</strong> The DC analysis counts stores but does not account for store size, prices, opening hours, or transit access. A large supermarket may serve far more households than a small one. Future work could weight stores by size or sales and measure travel time on the street network instead of straight-line distance.</p>
+<p><strong>Change over time.</strong> <a href="#fig-dc-trend" class="quarto-xref">Figure&nbsp;9</a> shows the number of full grocery stores in Wards 7 and 8 and the rest of DC from 2005 to 2025. Because the retailer data include authorization end dates, the same approach can track whether SNAP retailers close or leave these wards after H.R.1 takes effect.</p>
+<p><strong>Families with children.</strong> This analysis uses all SNAP households. Repeating it for SNAP households with children (ACS table B22002) would show whether the access gap is larger for families, who are a central focus of SNAP.</p>
+<p><strong>From description to causation.</strong> All results are descriptive. Linking state fiscal responses to H.R.1, such as administrative cuts or tighter eligibility rules, to later changes in SNAP participation and food access would require data from after FY2028 and a causal research design.</p>
+</section>
+<section id="references" class="level2 unnumbered">
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-dc_wards" class="csl-entry" role="listitem">
+DC Office of the Chief Technology Officer. 2022. <em>Wards from 2022</em>. <a href="https://opendata.dc.gov/datasets/c5cd8b40fb784548a6680aead5f919ed_53" class="uri">Https://opendata.dc.gov/datasets/c5cd8b40fb784548a6680aead5f919ed_53</a>.
+</div>
+<div id="ref-giannella_snapqc" class="csl-entry" role="listitem">
+Giannella, Eric. 2026. <em>Snap_qc: Code and Data for Modeling SNAP Payment Errors</em>. <a href="https://github.com/giannella/snap_qc" class="uri">Https://github.com/giannella/snap_qc</a>.
+</div>
+<div id="ref-perc2025" class="csl-entry" role="listitem">
+Texas A&amp;M Public Economics Research Center. 2025. <em>SNAP Payment Error</em>. <a href="https://perc.tamu.edu/blog/2025/12/snap-payment-error.html" class="uri">Https://perc.tamu.edu/blog/2025/12/snap-payment-error.html</a>.
+</div>
+<div id="ref-usda_retailers" class="csl-entry" role="listitem">
+USDA Food and Nutrition Service. 2026. <em>Historical SNAP Retailer Locator Data, 2005–2025</em>. <a href="https://www.fns.usda.gov/snap/retailer-locator/data" class="uri">Https://www.fns.usda.gov/snap/retailer-locator/data</a>.
+</div>
+</div></section></div></main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>

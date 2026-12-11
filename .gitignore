@@ -1,0 +1,7 @@
+/.quarto/
+.Rproj.user
+**/*.quarto_ipynb
+_manuscript/
+data/snap_retailers.csv
+data/fns_payment_error_rates_fy2024.csv
+data/snap_state_options_2023.csv

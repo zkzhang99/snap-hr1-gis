@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Archiving
+and Interchange DTD v1.2 20190208//EN" "JATS-archivearticle1.dtd">
+<article xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" dtd-version="1.2" article-type="other">
+  <front>
+    <article-meta>
+      <title-group>
+        <article-title>Who Pays for H.R.1? SNAP’s Cost Shift and Food Access in
+Washington, DC</article-title>
+      </title-group>
+      <contrib-group>
+        <contrib contrib-type="author" corresp="yes">
+          <name>
+            <surname>Zhang</surname>
+            <given-names>Zike(Kathy)</given-names>
+          </name>
+          <string-name>Zike(Kathy) Zhang</string-name>
+          <role vocab="https://credit.niso.org" vocab-term="writing – original draft" vocab-term-identifier="https://credit.niso.org/contributor-roles/writing-original-draft/">writing</role>
+          <xref ref-type="aff" rid="aff-1">a</xref>
+          <xref ref-type="corresp" rid="cor-1">*</xref>
+        </contrib>
+      </contrib-group>
+      <aff id="aff-1">
+        <institution-wrap>
+          <institution>Georgetown University McCourt School of Public
+Policy</institution>
+        </institution-wrap>
+      </aff>
+      <author-notes>
+        <corresp id="cor-1"/>
+      </author-notes>
+      <history/>
+    </article-meta>
+  </front>
+  <body>
+    <sec id="introduction">
+      <title>Introduction</title>
+      <p>The Supplemental Nutrition Assistance Program (SNAP) is the largest
+  food assistance program in the United States. For most of its history,
+  the federal government has paid the full cost of SNAP benefits, while
+  states have shared only the cost of administering the program. H.R.1,
+  the One Big Beautiful Bill Act signed in July 2025, changes this
+  arrangement. Starting in fiscal year 2028, states with a payment error
+  rate of 6% or higher must pay between 5% and 15% of their SNAP benefit
+  costs, depending on how high their error rate is
+  (<xref alt="Texas A&amp;M Public Economics Research Center 2025" rid="ref-perc2025" ref-type="bibr">Texas
+  A&amp;M Public Economics Research Center 2025</xref>). States will
+  also pay a larger share of administrative costs.</p>
+      <p>This shift turns a federal program into a new fiscal risk for
+  states, and that risk is unlikely to be spread evenly. Payment error
+  rates vary widely across states, so some states will face large new
+  costs while others will face none. If high-burden states are
+  concentrated in particular regions, the cost shift could put pressure
+  on entire regional budgets at once, rather than on a few isolated
+  states.</p>
+      <p>This project asks where H.R.1’s burden will fall, and who it may
+  affect most. It does so in two layers. The first layer uses
+  state-level data to test whether projected cost-share tiers are
+  spatially clustered. The second layer zooms in on Washington, DC,
+  which falls into the highest tier with an FY2024 error rate of 17.4%.
+  Within DC, I test whether SNAP households, especially those in Wards 7
+  and 8 east of the Anacostia River, have access to full grocery stores
+  in proportion to where they live. If fiscal pressure leads states to
+  tighten SNAP or reduce spending, the households with the fewest places
+  to use their benefits may be the most exposed.</p>
+      <p>This topic connects to my broader work on how federal benefit
+  changes are implemented at the state level. Spatial methods add
+  something that state-by-state comparisons miss: they show whether
+  burdens and gaps cluster geographically, and whether they fall on
+  places that are already disadvantaged.</p>
+    </sec>
+    <sec id="hypotheses">
+      <title>Hypotheses</title>
+      <p>This project tests three hypotheses across two spatial scales.</p>
+      <p><bold>H1 (state level, areal data).</bold> H.R.1 cost-share tiers
+  are positively spatially autocorrelated: neighboring states tend to
+  fall into similar tiers, so the burden of the cost shift is
+  geographically concentrated rather than randomly distributed.</p>
+      <p><bold>H2 (DC, point data, first-order).</bold> Full grocery stores
+  in Wards 7 and 8 are fewer than SNAP household demand would predict.
+  This is a first-order hypothesis: it concerns the intensity of grocery
+  stores in a particular area, compared with the intensity of SNAP
+  households.</p>
+      <p><bold>H3 (DC, point data, second-order).</bold> Full grocery stores
+  are more clustered with each other than SNAP retailers overall. This
+  is a second-order hypothesis: it concerns the interaction between
+  points, measured with the pair correlation function.</p>
+      <p>H2 is the central hypothesis of the DC analysis. H3 tests an
+  alternative explanation for any gap found in H2: whether grocery
+  stores are simply concentrated in a few clusters elsewhere in the
+  city.</p>
+    </sec>
+    <sec id="data">
+      <title>Data</title>
+      <p><bold>State payment error rates and benefit issuance.</bold> FY2024
+  SNAP payment error rates and total benefit issuance by state come from
+  the USDA Food and Nutrition Service (FNS), as compiled in Eric
+  Giannella’s open-source <italic>snap_qc</italic> repository
+  (<xref alt="Giannella 2026" rid="ref-giannella_snapqc" ref-type="bibr">Giannella
+  2026</xref>). I assign each state to its H.R.1 cost-share tier (0%,
+  5%, 10%, or 15%) and estimate its yearly cost as the tier multiplied
+  by its FY2024 benefit issuance. State boundaries come from the
+  <monospace>spData</monospace> R package and are projected to
+  EPSG:5070.</p>
+      <p><bold>SNAP-authorized retailers.</bold> Retailer locations come
+  from the USDA FNS <italic>Historical SNAP Retailer Locator Data,
+  2005–2025</italic>
+  (<xref alt="USDA Food and Nutrition Service 2026" rid="ref-usda_retailers" ref-type="bibr">USDA
+  Food and Nutrition Service 2026</xref>), which lists every store
+  authorized to accept SNAP, with its coordinates, store type, and
+  authorization and end dates. I keep stores in DC that were still
+  authorized at the end of 2025, drop records with failed geocodes
+  (coordinates of 0, 0), and keep one record per store. I define
+  <italic>full grocery stores</italic> as those classified as
+  Supermarket, Super Store, or Large Grocery Store.</p>
+      <p><bold>DC ward boundaries.</bold> Ward boundaries from 2022 come
+  from DC Open Data
+  (<xref alt="DC Office of the Chief Technology Officer 2022" rid="ref-dc_wards" ref-type="bibr">DC
+  Office of the Chief Technology Officer 2022</xref>).</p>
+      <p><bold>SNAP households.</bold> The number of households that
+  received SNAP in the past 12 months comes from the 2019–2023 American
+  Community Survey (table B22003), at the census tract level, accessed
+  with the <monospace>tidycensus</monospace> package. To build an
+  intensity function, I place one random point per 10 SNAP households
+  within each tract and estimate a kernel density surface from these
+  points.</p>
+      <p>All DC data are projected to EPSG:3857 for analysis with
+  <monospace>spatstat</monospace>.</p>
+      <p><bold>Missing values and exclusions.</bold> No state in the
+  analysis had a missing payment error rate in FY2024, so no imputation
+  was needed. States in the lowest tier have a true cost share of 0%,
+  not a missing value. Alaska, Hawaii, and U.S. territories were
+  excluded because they have no contiguous neighbors, leaving 49 units
+  (the 48 contiguous states and DC). Had any contiguous state been
+  missing, I would have imputed its value as the mean of its neighbors
+  rather than as zero, since a zero would create an artificially low
+  observation and bias Moran’s I.</p>
+    </sec>
+    <sec id="initial-evidence">
+      <title>Initial Evidence</title>
+      <sec id="where-the-cost-burden-falls">
+        <title>Where the cost burden falls</title>
+        <fig id="fig-hr1-map">
+          <caption>
+            <p>Figure 1: Projected H.R.1 SNAP cost-share tier by
+      state, based on FY2024 payment error rates (cost sharing begins in
+      FY2028).</p>
+          </caption>
+          <graphic mimetype="image" mime-subtype="png" xlink:href="index_files/figure-jats/notebooks-codes-fig-hr1-map-output-2.png"/>
+        </fig>
+        <p><xref alt="Figure 1" rid="fig-hr1-map">Figure 1</xref> maps each
+    state’s projected cost-share tier. Under FY2024 error rates, 20 of
+    the 49 jurisdictions would fall into the highest (15%) tier, adding
+    about $11.4 billion a year to state budgets. The highest tiers
+    appear concentrated along the East Coast and in the South, while
+    many states in the Mountain West and Upper Midwest would pay
+    nothing. DC, with an error rate of 17.4%, falls into the highest
+    tier.</p>
+        <fig id="fig-hr1-lisa">
+          <caption>
+            <p>Figure 2: Local Moran’s I (LISA) of cost-share tiers.
+      High-High states are high-burden states surrounded by high-burden
+      neighbors (permutation p &lt; 0.05).</p>
+          </caption>
+          <graphic mimetype="image" mime-subtype="png" xlink:href="index_files/figure-jats/notebooks-codes-fig-hr1-lisa-output-1.png"/>
+        </fig>
+        <p><xref alt="Figure 2" rid="fig-hr1-lisa">Figure 2</xref> uses
+    local Moran’s I to identify which states form significant clusters.
+    The clearest cluster is a low-burden one: Idaho, Wyoming, and South
+    Dakota fall into the 0% tier and are surrounded by neighbors that
+    also face little or no cost share (Low-Low). Montana and Minnesota,
+    which fall into the 10% tier, appear as High-Low outliers next to
+    this low-burden region. No state forms a significant High-High
+    cluster: although high-burden states appear concentrated along the
+    East Coast and in the South, their neighbors are mixed enough that
+    no single state stands out locally. Because local Moran’s I runs a
+    separate test for each of the 49 units, a few significant results
+    could arise by chance, so these local patterns should be read with
+    caution. The global test in the next section assesses whether the
+    burden is clustered overall.</p>
+      </sec>
+      <sec id="where-snap-households-can-buy-food-in-dc">
+        <title>Where SNAP households can buy food in DC</title>
+        <fig id="fig-dc-map">
+          <caption>
+            <p>Figure 3: SNAP-authorized retailers in Washington, DC
+      (active as of December 2025). Full grocery stores are shown in
+      orange; Wards 7 and 8 are outlined.</p>
+          </caption>
+          <graphic mimetype="image" mime-subtype="png" xlink:href="index_files/figure-jats/notebooks-codes-fig-dc-map-output-2.png"/>
+        </fig>
+        <p><xref alt="Figure 3" rid="fig-dc-map">Figure 3</xref> shows every
+    SNAP-authorized retailer in DC. Full grocery stores (orange) cluster
+    in Northwest and downtown DC. In Wards 7 and 8, east of the
+    Anacostia River, most SNAP retailers are convenience and small
+    grocery stores.</p>
+        <fig id="fig-dc-intensity">
+          <caption>
+            <p>Figure 4: Estimated intensity of SNAP households in DC
+      (ACS 2019–2023), with full grocery stores overlaid as points.
+      Wards 7 and 8 are outlined.</p>
+          </caption>
+          <graphic mimetype="image" mime-subtype="png" xlink:href="index_files/figure-jats/notebooks-codes-fig-dc-intensity-output-1.png"/>
+        </fig>
+        <p><xref alt="Figure 4" rid="fig-dc-intensity">Figure 4</xref>
+    overlays full grocery stores on the estimated intensity of SNAP
+    households. SNAP households are most concentrated in Wards 7 and 8,
+    east of the Anacostia River, where the intensity surface is
+    brightest. Yet only a handful of full grocery stores sit in these
+    wards, while most are located in Northwest and downtown DC, where
+    SNAP household intensity is much lower. These maps suggest a
+    mismatch between where SNAP households live and where they can buy
+    fresh food. The patterns could still arise by chance, so the next
+    section tests them with Monte Carlo simulation.</p>
+      </sec>
+    </sec>
+    <sec id="formal-hypothesis-tests">
+      <title>Formal Hypothesis Tests</title>
+      <p>All tests compare an observed statistic with its distribution under
+  a null hypothesis, simulated 999 times. The p-value is the share of
+  the 1,000 values (999 simulations plus the observed value) that are at
+  least as extreme as the observed value.</p>
+      <sec id="layer-1-global-morans-i">
+        <title>Layer 1: Global Moran’s I</title>
+        <fig id="fig-hr1-moran">
+          <caption>
+            <p>Figure 5: Observed Moran’s I of cost-share tiers
+      (dashed line) compared with 999 random permutations of tiers
+      across states.</p>
+          </caption>
+          <graphic mimetype="image" mime-subtype="png" xlink:href="index_files/figure-jats/notebooks-codes-fig-hr1-moran-output-1.png"/>
+        </fig>
+        <p>Under the null hypothesis, cost-share tiers are randomly
+    distributed across states. To simulate this, I randomly permute the
+    tiers across the 49 units 999 times and compute Moran’s I each time,
+    using queen contiguity with row-standardized weights. The simulated
+    values center near zero, while the observed Moran’s I is 0.30
+    (<xref alt="Figure 5" rid="fig-hr1-moran">Figure 5</xref>). Only one
+    permutation exceeded it (p = 0.002). <bold>H1 is supported:</bold>
+    neighboring states tend to fall into similar cost-share tiers.</p>
+      </sec>
+      <sec id="layer-2-grocery-stores-vs.-snap-households-h2">
+        <title>Layer 2: Grocery stores vs. SNAP households (H2)</title>
+        <p>I test H2 in two ways. The first asks whether full grocery stores
+    are underrepresented among SNAP retailers in Wards 7 and 8.</p>
+        <fig id="fig-dc-rlabel">
+          <caption>
+            <p>Figure 6: Share of full grocery stores among SNAP
+      retailers in Wards 7 and 8: observed (dashed line) vs. 999
+      random-labelling simulations.</p>
+          </caption>
+          <graphic mimetype="image" mime-subtype="png" xlink:href="index_files/figure-jats/notebooks-codes-fig-dc-rlabel-output-1.png"/>
+        </fig>
+        <p>Under the null hypothesis of random labelling, whether a SNAP
+    retailer is a full grocery store is unrelated to its location. I
+    shuffle the “full grocery” label across all DC SNAP retailers 999
+    times. On average, 18.5% of retailers in Wards 7 and 8 would be full
+    grocery stores, but the observed share is only 6.1%
+    (<xref alt="Figure 6" rid="fig-dc-rlabel">Figure 6</xref>). None of
+    the simulations produced a share this low (p = 0.001).</p>
+        <p>The second test compares grocery stores directly with SNAP
+    household demand.</p>
+        <fig id="fig-dc-mc">
+          <caption>
+            <p>Figure 7: Monte Carlo test against SNAP household
+      intensity. Left: full grocery stores in Wards 7 and 8. Right: mean
+      distance from SNAP households to the nearest full grocery store.
+      Dashed lines mark observed values; bars show 999
+      simulations.</p>
+          </caption>
+          <graphic mimetype="image" mime-subtype="png" xlink:href="index_files/figure-jats/notebooks-codes-fig-dc-mc-output-1.png"/>
+        </fig>
+        <p>Under this null hypothesis, full grocery stores are located in
+    proportion to SNAP households. I simulate 999 point patterns with
+    the same number of full grocery stores, using the SNAP household
+    intensity from
+    <xref alt="Figure 4" rid="fig-dc-intensity">Figure 4</xref> as the
+    intensity function. Two statistics are compared
+    (<xref alt="Figure 7" rid="fig-dc-mc">Figure 7</xref>):</p>
+        <list list-type="bullet">
+          <list-item>
+            <p><bold>Stores in Wards 7 and 8.</bold> The simulations place
+        about 36 full grocery stores in Wards 7 and 8 on average, but
+        only 6 are observed (p = 0.001).</p>
+          </list-item>
+          <list-item>
+            <p><bold>Distance to the nearest store.</bold> SNAP households
+        in DC live on average about 1.07 km from the nearest full
+        grocery store, compared with about 0.71 km in the simulations (p
+        = 0.001).</p>
+          </list-item>
+        </list>
+        <p><bold>H2 is supported:</bold> relative to where SNAP households
+    live, Wards 7 and 8 have far fewer full grocery stores than
+    expected, and SNAP households must travel farther to reach one.</p>
+      </sec>
+      <sec id="layer-2-pair-correlation-function-h3">
+        <title>Layer 2: Pair correlation function (H3)</title>
+        <fig id="fig-dc-pcf">
+          <caption>
+            <p>Figure 8: Pair correlation function of full grocery
+      stores (solid line) with the envelope from 999 random relabellings
+      (gray band). Distances are in EPSG:3857 units.</p>
+          </caption>
+          <graphic mimetype="image" mime-subtype="png" xlink:href="index_files/figure-jats/notebooks-codes-fig-dc-pcf-output-1.png"/>
+        </fig>
+        <p>H3 asks whether full grocery stores cluster with each other more
+    than SNAP retailers overall. Under the null hypothesis of random
+    labelling, I relabel stores 999 times and compute the pair
+    correlation function of full grocery stores each time. The observed
+    function stays within the simulation envelope at nearly all
+    distances (<xref alt="Figure 8" rid="fig-dc-pcf">Figure 8</xref>),
+    and a global DCLF test over distances of 200 to 4,000 units finds no
+    significant difference (p = 0.137). <bold>H3 is not
+    supported:</bold> full grocery stores are not unusually clustered
+    with each other. The gap in Wards 7 and 8 reflects a regional
+    shortage, not stores concentrating in a few clusters elsewhere.</p>
+      </sec>
+    </sec>
+    <sec id="conclusion">
+      <title>Conclusion</title>
+      <p>H.R.1’s cost shift will not fall evenly across the country. Based
+  on FY2024 payment error rates, 20 of 49 jurisdictions in the
+  contiguous United States would fall into the highest cost-share tier,
+  adding roughly $11.4 billion a year to state budgets. These tiers are
+  spatially clustered (Moran’s I = 0.30, p = 0.002). The clearest local
+  cluster is a low-burden region in the Mountain West and northern
+  Plains, while high-burden states are spread more broadly along the
+  East Coast and in the South
+  (<xref alt="Figure 1" rid="fig-hr1-map">Figure 1</xref>,
+  <xref alt="Figure 5" rid="fig-hr1-moran">Figure 5</xref>,
+  <xref alt="Figure 2" rid="fig-hr1-lisa">Figure 2</xref>).</p>
+      <p>DC falls into the highest tier, and within DC, access to full
+  grocery stores does not match where SNAP households live. If full
+  grocery stores were located in proportion to SNAP households, Wards 7
+  and 8 would be expected to have about 36 of them; they have only 6 (p
+  = 0.001, <xref alt="Figure 7" rid="fig-dc-mc">Figure 7</xref>). Among
+  SNAP retailers in these wards, only 6.1% are full grocery stores,
+  compared with 18.5% expected under random labelling (p = 0.001,
+  <xref alt="Figure 6" rid="fig-dc-rlabel">Figure 6</xref>). Across the
+  city, SNAP households live on average about 1.07 km from the nearest
+  full grocery store, compared with about 0.71 km expected if stores
+  followed SNAP households (p = 0.001).</p>
+      <p>The pair correlation function, in contrast, shows no evidence that
+  full grocery stores cluster with each other more than other SNAP
+  retailers do (p = 0.137,
+  <xref alt="Figure 8" rid="fig-dc-pcf">Figure 8</xref>). The gap in
+  Wards 7 and 8 is therefore a regional shortage rather than a pattern
+  of grocery stores concentrating elsewhere.</p>
+      <p>Taken together, the two layers point to a compounding risk: the new
+  fiscal pressure from H.R.1 falls on a jurisdiction where the
+  households most reliant on SNAP already have the fewest places to buy
+  fresh food. These results are descriptive and projected. They do not
+  show that H.R.1 causes changes in food access, but they identify where
+  its effects deserve the closest attention.</p>
+    </sec>
+    <sec id="roadmap">
+      <title>Roadmap</title>
+      <fig id="fig-dc-trend">
+        <caption>
+          <p>Figure 9: Number of SNAP-authorized full grocery stores
+    in Wards 7 and 8 vs. the rest of DC, counted on December 31 of each
+    year.</p>
+        </caption>
+        <graphic mimetype="image" mime-subtype="png" xlink:href="index_files/figure-jats/notebooks-codes-fig-dc-trend-output-1.png"/>
+      </fig>
+      <p>These results are a first step, and several limitations point to
+  next steps.</p>
+      <p><bold>Projected rather than actual tiers.</bold> The cost-share
+  tiers use FY2024 error rates, but FY2028 tiers will be based on FY2025
+  or FY2026 rates, and states have strong incentives to lower their
+  error rates before then. A next step is to update the projection as
+  new error rates are released and to test whether the spatial
+  clustering persists.</p>
+      <p><bold>Counts rather than capacity.</bold> The DC analysis counts
+  stores but does not account for store size, prices, opening hours, or
+  transit access. A large supermarket may serve far more households than
+  a small one. Future work could weight stores by size or sales and
+  measure travel time on the street network instead of straight-line
+  distance.</p>
+      <p><bold>Change over time.</bold><xref alt="Figure 9" rid="fig-dc-trend">Figure 9</xref> shows the
+  number of full grocery stores in Wards 7 and 8 and the rest of DC from
+  2005 to 2025. Because the retailer data include authorization end
+  dates, the same approach can track whether SNAP retailers close or
+  leave these wards after H.R.1 takes effect.</p>
+      <p><bold>Families with children.</bold> This analysis uses all SNAP
+  households. Repeating it for SNAP households with children (ACS table
+  B22002) would show whether the access gap is larger for families, who
+  are a central focus of SNAP.</p>
+      <p><bold>From description to causation.</bold> All results are
+  descriptive. Linking state fiscal responses to H.R.1, such as
+  administrative cuts or tighter eligibility rules, to later changes in
+  SNAP participation and food access would require data from after
+  FY2028 and a causal research design.</p>
+    </sec>
+  </body>
+  <back>
+    <ref-list>
+      <title>References</title>
+      <ref id="ref-giannella_snapqc">
+        <element-citation>
+          <person-group person-group-type="author">
+            <name>
+              <surname>Giannella</surname>
+              <given-names>Eric</given-names>
+            </name>
+          </person-group>
+          <article-title>Snap_qc: Code and data for modeling SNAP payment errors</article-title>
+          <publisher-name>https://github.com/giannella/snap_qc</publisher-name>
+          <year iso-8601-date="2026">2026</year>
+        </element-citation>
+      </ref>
+      <ref id="ref-usda_retailers">
+        <element-citation>
+          <person-group person-group-type="author">
+            <string-name>USDA Food and Nutrition Service</string-name>
+          </person-group>
+          <article-title>Historical SNAP retailer locator data, 2005–2025</article-title>
+          <publisher-name>https://www.fns.usda.gov/snap/retailer-locator/data</publisher-name>
+          <year iso-8601-date="2026">2026</year>
+        </element-citation>
+      </ref>
+      <ref id="ref-dc_wards">
+        <element-citation>
+          <person-group person-group-type="author">
+            <string-name>DC Office of the Chief Technology Officer</string-name>
+          </person-group>
+          <article-title>Wards from 2022</article-title>
+          <publisher-name>https://opendata.dc.gov/datasets/c5cd8b40fb784548a6680aead5f919ed_53</publisher-name>
+          <year iso-8601-date="2022">2022</year>
+        </element-citation>
+      </ref>
+      <ref id="ref-perc2025">
+        <element-citation>
+          <person-group person-group-type="author">
+            <string-name>Texas A&amp;M Public Economics Research Center</string-name>
+          </person-group>
+          <article-title>SNAP payment error</article-title>
+          <publisher-name>https://perc.tamu.edu/blog/2025/12/snap-payment-error.html</publisher-name>
+          <year iso-8601-date="2025">2025</year>
+        </element-citation>
+      </ref>
+    </ref-list>
+  </back>
+  <!-- (F2ED4C6E)[nb-1]:/Users/kathy/Documents/GitHub/snap-hr1-gis/notebooks/codes.qmd -->
+</article>

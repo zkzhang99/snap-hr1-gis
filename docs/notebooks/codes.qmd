@@ -1,0 +1,514 @@
+---
+title: "Who Pays for H.R.1? SNAP's Cost Shift and Food Access in Washington, DC"
+author: "Kathy Zhang"
+format:
+  html:
+    code-fold: true
+    toc: true
+execute:
+  warning: false
+  message: false
+---
+
+This notebook holds all code for the manuscript. Each figure has a `label`
+starting with `fig-`, so `index.qmd` can embed it with
+`{{< embed notebooks/analysis.qmd#fig-... >}}`.
+
+**Files this notebook expects** (paths are relative to this notebook):
+
+- `../data/snap_retailers.csv`: the USDA FNS *Historical SNAP Retailer Locator Data* CSV, renamed
+- `../data/Wards_from_2022.geojson`: DC ward boundaries from DC Open Data
+- A Census API key for `tidycensus` (only needed the first time; the result is saved to `../data/dc_snap_tracts.gpkg`)
+
+## Setup
+
+```{r}
+#| label: setup
+#| output: false
+library(tidyverse)
+library(sf)
+library(spdep)
+library(spatstat)
+
+set.seed(6805)
+n_sims <- 999
+raster_eps <- 150      
+data_dir <- "../data"
+
+use_basemap <- requireNamespace("ggspatial", quietly = TRUE)
+```
+
+# Layer 1: Where H.R.1's cost shift falls (areal data)
+
+## Data and cost-share tiers
+
+```{r}
+#| label: l1-data
+base_url <- "https://raw.githubusercontent.com/giannella/snap_qc/main/additional_data/"
+
+err_df <- read_csv(paste0(base_url, "fns_payment_error_rates_fy2024.csv"),
+                   show_col_types = FALSE) |>
+  rename(State = 1)
+iss_df <- read_csv(paste0(base_url, "fns_state_issuance_fy2024.csv"),
+                   show_col_types = FALSE) |>
+  rename(State = 1)
+
+# H.R.1 tiers (from FY2028): <6% -> 0%, 6-8% -> 5%, 8-10% -> 10%, >=10% -> 15%
+hr1_df <- err_df |>
+  left_join(iss_df, by = "State") |>
+  mutate(
+    cost_share = case_when(
+      payment_error_rate < 6  ~ 0,
+      payment_error_rate < 8  ~ 0.05,
+      payment_error_rate < 10 ~ 0.10,
+      TRUE                    ~ 0.15
+    ),
+    cost_tier = factor(scales::percent(cost_share),
+                       levels = c("0%", "5%", "10%", "15%")),
+    est_cost = cost_share * issuance_dollars
+  )
+
+# Contiguous 48 states + DC (Alaska and Hawaii have no land neighbors)
+states_sf <- spData::us_states |>
+  st_transform(5070) |>
+  left_join(hr1_df, by = c("NAME" = "State"))
+
+stopifnot(nrow(states_sf) == 49, !anyNA(states_sf$cost_share))
+
+table(states_sf$cost_tier)
+sum(states_sf$est_cost) / 1e9      # projected yearly cost shift, $ billions
+
+states_sf |>
+  st_drop_geometry() |>
+  arrange(desc(est_cost)) |>
+  transmute(NAME, payment_error_rate, cost_tier,
+            est_cost_millions = round(est_cost / 1e6)) |>
+  head(10)
+```
+
+## Map of cost-share tiers
+
+```{r}
+#| label: fig-hr1-map
+#| fig-cap: "Projected H.R.1 SNAP cost-share tier by state, based on FY2024 payment error rates (cost sharing begins in FY2028)."
+#| fig-width: 9
+#| fig-height: 6
+tier_colors <- c("0%" = "#F2F0F7", "5%" = "#FDD49E",
+                 "10%" = "#FC8D59", "15%" = "#B30000")
+
+dc_pt <- states_sf |>
+  filter(NAME == "District of Columbia") |>
+  st_point_on_surface()
+
+ggplot(states_sf) +
+  geom_sf(aes(fill = cost_tier), color = "white", linewidth = 0.3) +
+  geom_sf(data = dc_pt, shape = 21, size = 3, fill = "#7A0019", color = "black") +
+  geom_sf_label(data = dc_pt, label = "DC: 17.4% error rate\n(15% tier)",
+                nudge_x = 350000, nudge_y = -650000, size = 3) +
+  scale_fill_manual(values = tier_colors, name = "State share of\nbenefit costs") +
+  labs(caption = "Source: USDA FNS, via Giannella's snap_qc repository") +
+  theme_void()
+```
+
+## Global Moran's I with 999 permutations
+
+```{r}
+#| label: l1-moran
+state_nb <- poly2nb(states_sf)               # queen contiguity
+state_lw <- nb2listw(state_nb, style = "W")  # row-standardized weights
+
+cost_moran <- moran.mc(states_sf$cost_share, state_lw, nsim = n_sims)
+cost_moran
+
+# Robustness: same test on the raw error rate instead of the tiers
+moran.mc(states_sf$payment_error_rate, state_lw, nsim = n_sims)
+```
+
+```{r}
+#| label: fig-hr1-moran
+#| fig-cap: "Observed Moran's I of cost-share tiers (dashed line) compared with 999 random permutations of tiers across states."
+#| fig-width: 7
+#| fig-height: 4.5
+tibble(sim_I = cost_moran$res[1:n_sims]) |>
+  ggplot(aes(x = sim_I)) +
+  geom_histogram(bins = 30, fill = "grey70") +
+  geom_vline(xintercept = cost_moran$statistic,
+             linetype = "dashed", color = "#B30000", linewidth = 1) +
+  annotate("text", x = cost_moran$statistic, y = Inf, vjust = 1.5, hjust = 1.1,
+           color = "#B30000",
+           label = paste0("Observed I = ", round(cost_moran$statistic, 2),
+                          "\np = ", round(cost_moran$p.value, 3))) +
+  labs(x = "Moran's I under random permutation", y = "Permutations") +
+  theme_classic()
+```
+
+## Local Moran's I (LISA): which states form the clusters?
+
+```{r}
+#| label: l1-lisa
+lisa <- localmoran_perm(states_sf$cost_share, state_lw, nsim = n_sims)
+
+states_sf <- states_sf |>
+  mutate(
+    lisa_p    = lisa[, "Pr(z != E(Ii)) Sim"],
+    lisa_quad = as.character(attr(lisa, "quadr")$mean),
+    lisa_type = if_else(lisa_p < 0.05, lisa_quad, "Not significant"),
+    lisa_type = factor(lisa_type,
+                       levels = c("High-High", "Low-Low", "High-Low",
+                                  "Low-High", "Not significant"))
+  )
+
+states_sf |>
+  st_drop_geometry() |>
+  filter(lisa_type != "Not significant") |>
+  select(NAME, cost_tier, lisa_type, lisa_p) |>
+  arrange(lisa_type, NAME)
+```
+
+```{r}
+#| label: fig-hr1-lisa
+#| fig-cap: "Local Moran's I (LISA) of cost-share tiers. High-High states are high-burden states surrounded by high-burden neighbors (permutation p < 0.05)."
+#| fig-width: 9
+#| fig-height: 6
+ggplot(states_sf) +
+  geom_sf(aes(fill = lisa_type), color = "white", linewidth = 0.3) +
+  scale_fill_manual(
+    values = c("High-High" = "#B30000", "Low-Low" = "#3B6E8F",
+               "High-Low" = "#FC8D59", "Low-High" = "#9ECAE1",
+               "Not significant" = "grey90"),
+    drop = FALSE, name = "LISA cluster"
+  ) +
+  theme_void()
+```
+
+# Layer 2: Food access in DC (point data)
+
+## Data
+
+```{r}
+#| label: l2-data
+# DC ward boundaries (2022)
+wards_sf <- st_read(file.path(data_dir, "Wards_from_2022.geojson"), quiet = TRUE) |>
+  st_transform(3857)
+east_sf   <- wards_sf |> filter(WARD %in% c(7, 8))
+dc_boundary <- st_union(wards_sf)
+stopifnot(nrow(wards_sf) == 8, nrow(east_sf) == 2)
+
+# USDA FNS SNAP retailers, 2005-2025
+retailers <- read_csv(file.path(data_dir, "snap_retailers.csv"),
+                      show_col_types = FALSE) |>
+  mutate(
+    auth_date = mdy(`Authorization Date`),
+    end_date  = mdy(`End Date`),
+    full_grocery = `Store Type` %in%
+      c("Supermarket", "Super Store", "Large Grocery Store")
+  )
+
+# All DC records (any year), as points inside DC
+dc_all_sf <- retailers |>
+  filter(State == "DC", Latitude != 0, Longitude != 0) |>
+  st_as_sf(coords = c("Longitude", "Latitude"), crs = 4326) |>
+  st_transform(3857) |>
+  st_filter(dc_boundary)
+
+# Retailers still authorized at the end of 2025, one row per store
+dc_sf <- dc_all_sf |>
+  filter(is.na(end_date)) |>
+  distinct(`Record ID`, .keep_all = TRUE) |>
+  mutate(in_east = lengths(st_intersects(geometry, east_sf)) > 0)
+
+nrow(dc_sf)
+dc_sf |> st_drop_geometry() |> count(`Store Type`, sort = TRUE)
+table(in_east = dc_sf$in_east, full_grocery = dc_sf$full_grocery)
+```
+
+## Map of SNAP retailers
+
+```{r}
+#| label: fig-dc-map
+#| fig-cap: "SNAP-authorized retailers in Washington, DC (active as of December 2025). Full grocery stores are shown in orange; Wards 7 and 8 are outlined."
+#| fig-width: 7
+#| fig-height: 8
+dc_plot_sf <- dc_sf |>
+  mutate(store_group = if_else(full_grocery, "Full grocery store",
+                               "Other SNAP retailer")) |>
+  arrange(full_grocery)    # draw full grocery stores on top
+
+ward_labels <- wards_sf |> st_point_on_surface()
+
+esri_gray <- "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${z}/${y}/${x}.jpeg"
+
+# Start the map; the basemap must be the first layer
+dc_map <- ggplot()
+if (use_basemap) {
+  dc_map <- dc_map +
+    ggspatial::annotation_map_tile(type = esri_gray, zoom = 13, progress = "none")
+}
+
+dc_map <- dc_map +
+  geom_sf(data = wards_sf, fill = NA, color = "grey35", linewidth = 0.5) +
+  geom_sf(data = east_sf, fill = "#D55E00", alpha = 0.08,
+          color = "#D55E00", linewidth = 1) +
+  geom_sf(data = dc_plot_sf, aes(color = store_group, size = store_group),
+          alpha = 0.85) +
+  geom_sf_text(data = ward_labels, aes(label = NAME), size = 3,
+               fontface = "bold", color = "grey20") +
+  scale_color_manual(values = c("Full grocery store" = "#D55E00",
+                                "Other SNAP retailer" = "#3B6E8F"), name = NULL) +
+  scale_size_manual(values = c("Full grocery store" = 2.2,
+                               "Other SNAP retailer" = 1), guide = "none") +
+  coord_sf(crs = 3857, datum = NA) +
+  labs(caption = "Retailers: USDA FNS. Basemap: Esri, HERE, Garmin, (c) OpenStreetMap contributors") +
+  theme_void() +
+  theme(legend.position = "bottom")
+
+dc_map
+```
+
+## Test 1: random labelling (first-order)
+
+H0: whether a SNAP retailer is a full grocery store is unrelated to its location.
+
+```{r}
+#| label: l2-rlabel
+obs_share <- mean(dc_sf$full_grocery[dc_sf$in_east])
+
+sim_shares <- replicate(n_sims, {
+  shuffled <- sample(dc_sf$full_grocery)
+  mean(shuffled[dc_sf$in_east])
+})
+
+rlabel_p <- mean(c(sim_shares, obs_share) <= obs_share)   # one-sided: unusually low
+c(observed = obs_share, expected = mean(sim_shares), p = rlabel_p)
+```
+
+```{r}
+#| label: fig-dc-rlabel
+#| fig-cap: "Share of full grocery stores among SNAP retailers in Wards 7 and 8: observed (dashed line) vs. 999 random-labelling simulations."
+#| fig-width: 7
+#| fig-height: 4.5
+tibble(share = sim_shares) |>
+  ggplot(aes(x = share)) +
+  geom_histogram(bins = 30, fill = "grey70") +
+  geom_vline(xintercept = obs_share, linetype = "dashed",
+             color = "#D55E00", linewidth = 1) +
+  annotate("text", x = obs_share, y = Inf, vjust = 1.5, hjust = -0.1,
+           color = "#D55E00",
+           label = paste0("Observed: ", round(obs_share * 100, 1), "%",
+                          "\np = ", round(rlabel_p, 3))) +
+  scale_x_continuous(labels = scales::percent) +
+  labs(x = "Share of full grocery stores", y = "Simulations") +
+  theme_classic()
+```
+
+## SNAP household intensity function
+
+The Census ACS reports how many households received SNAP in each tract. To turn
+these counts into an intensity function, each tract gets one random point per
+10 SNAP households, and `density()` smooths those points.
+
+```{r}
+#| label: l2-acs
+tracts_file <- file.path(data_dir, "dc_snap_tracts.gpkg")
+tidycensus::census_api_key("2b1152f7557ce511165cf680da98effe0df00e83", install = TRUE, overwrite = TRUE)
+readRenviron("~/.Renviron")
+
+if (!file.exists(tracts_file)) {
+  # Run once. Needs a Census API key: tidycensus::census_api_key("2b1152f7557ce511165cf680da98effe0df00e83", install = TRUE)
+  # B22003_002 = households that received SNAP in the past 12 months
+  tidycensus::get_acs(geography = "tract", state = "DC", year = 2023,
+                      variables = c(snap_hh = "B22003_002"),
+                      geometry = TRUE) |>
+    st_write(tracts_file, quiet = TRUE)
+}
+
+snap_tracts <- st_read(tracts_file, quiet = TRUE) |>
+  st_transform(3857) |>
+  mutate(estimate = replace_na(estimate, 0))
+
+sum(snap_tracts$estimate)    # total SNAP households in DC
+```
+
+```{r}
+#| label: l2-intensity
+dc_window <- as.owin(dc_boundary)
+
+# One point per 10 SNAP households, placed at random within each tract
+snap_tracts_pos <- snap_tracts |> filter(round(estimate / 10) > 0)
+snap_pts <- st_sample(snap_tracts_pos, size = round(snap_tracts_pos$estimate / 10))
+snap_pts <- snap_pts[lengths(st_intersects(snap_pts, dc_boundary)) > 0]
+snap_ppp <- as.ppp(st_coordinates(snap_pts), W = dc_window)
+snap_int <- density(snap_ppp, eps = raster_eps)
+
+# Observed full grocery stores as a point pattern
+full_sf  <- dc_sf |> filter(full_grocery)
+full_ppp <- as.ppp(st_coordinates(full_sf), W = dc_window)
+npoints(full_ppp)
+```
+
+```{r}
+#| label: fig-dc-intensity
+#| fig-cap: "Estimated intensity of SNAP households in DC (ACS 2019–2023), with full grocery stores overlaid as points. Wards 7 and 8 are outlined."
+#| fig-width: 7
+#| fig-height: 8
+as.data.frame(snap_int) |>
+  ggplot() +
+  geom_raster(aes(x = x, y = y, fill = value)) +
+  geom_sf(data = wards_sf, fill = NA, color = "white", linewidth = 0.3) +
+  geom_sf(data = east_sf, fill = NA, color = "#D55E00", linewidth = 1) +
+  geom_sf(data = full_sf, color = "white", fill = "#D55E00",
+          shape = 21, size = 2) +
+  scale_fill_viridis_c(option = "C", name = "Relative SNAP\nhousehold density",
+                     labels = NULL) +
+  coord_sf(crs = 3857, datum = NA) +
+  theme_void()
+```
+
+## Test 2: grocery stores vs. SNAP household intensity (first-order)
+
+H0: full grocery stores are located in proportion to where SNAP households live.
+Under H0, each simulation places the same number of full grocery stores using
+`snap_int` as the intensity function.
+
+```{r}
+#| label: l2-mc
+east_window <- as.owin(st_union(east_sf))
+count_east  <- function(p) sum(inside.owin(p$x, p$y, east_window))
+
+full_sims <- rpoint(npoints(full_ppp), f = snap_int, nsim = n_sims)
+
+# Statistic A: number of full grocery stores in Wards 7 and 8
+obs_east <- count_east(full_ppp)
+sim_east <- sapply(full_sims, count_east)
+east_p   <- mean(c(sim_east, obs_east) <= obs_east)   # unusually few?
+
+# Statistic B: mean distance from SNAP households to the nearest full grocery store
+# (EPSG:3857 stretches distances in DC by about 1.28; divide to approximate meters)
+scale_3857 <- 1 / cos(38.9 * pi / 180)
+mean_nn_dist <- function(p) mean(nncross(snap_ppp, p)$dist) / scale_3857
+
+obs_dist <- mean_nn_dist(full_ppp)
+sim_dist <- sapply(full_sims, mean_nn_dist)
+dist_p   <- mean(c(sim_dist, obs_dist) >= obs_dist)   # unusually far?
+
+tibble(
+  statistic = c("Full grocery stores in Wards 7 & 8",
+                "Mean distance to nearest full grocery (m)"),
+  observed  = c(obs_east, obs_dist),
+  expected  = c(mean(sim_east), mean(sim_dist)),
+  p_value   = c(east_p, dist_p)
+)
+```
+
+```{r}
+#| label: fig-dc-mc
+#| fig-cap: "Monte Carlo test against SNAP household intensity. Left: full grocery stores in Wards 7 and 8. Right: mean distance from SNAP households to the nearest full grocery store. Dashed lines mark observed values; bars show 999 simulations."
+#| fig-width: 10
+#| fig-height: 4.5
+bind_rows(
+  tibble(panel = "A. Full grocery stores in Wards 7 & 8",
+         value = sim_east, observed = obs_east, p = east_p),
+  tibble(panel = "B. Mean distance to nearest full grocery (m)",
+         value = sim_dist, observed = obs_dist, p = dist_p)
+) |>
+  ggplot(aes(x = value)) +
+  geom_histogram(bins = 30, fill = "grey70") +
+  geom_vline(aes(xintercept = observed), linetype = "dashed",
+             color = "#D55E00", linewidth = 1) +
+  facet_wrap(~ panel, scales = "free") +
+  labs(x = NULL, y = "Simulations") +
+  theme_classic()
+```
+
+## Test 3: pair correlation function (second-order)
+
+H0 (random labelling): full grocery stores are no more clustered with each other
+than SNAP retailers overall.
+
+```{r}
+#| label: l2-pcf
+dc_ppp <- as.ppp(st_coordinates(dc_sf), W = dc_window)
+marks(dc_ppp) <- factor(if_else(dc_sf$full_grocery, "Full", "Other"))
+
+pcf_full <- function(X, ...) pcf(subset(X, marks == "Full"), divisor = "d")
+
+pcf_env <- envelope(dc_ppp, pcf_full, nsim = n_sims,
+                    simulate = expression(rlabel(dc_ppp)), verbose = FALSE)
+
+# One p-value for the whole curve (leaves out the unstable range near r = 0)
+pcf_test <- dclf.test(dc_ppp, pcf_full, nsim = n_sims,
+                      simulate = expression(rlabel(dc_ppp)),
+                      rinterval = c(200, 4000), verbose = FALSE)
+pcf_test
+```
+
+```{r}
+#| label: fig-dc-pcf
+#| fig-cap: "Pair correlation function of full grocery stores (solid line) with the envelope from 999 random relabellings (gray band). Distances are in EPSG:3857 units."
+#| fig-width: 7
+#| fig-height: 4.5
+as.data.frame(pcf_env) |>
+  filter(r >= 200, r <= 4000) |>
+  ggplot(aes(x = r)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey80") +
+  geom_line(aes(y = mmean), linetype = "dashed", color = "grey40") +
+  geom_line(aes(y = obs), color = "#D55E00", linewidth = 1) +
+  labs(x = "Distance r", y = "g(r)") +
+  theme_classic()
+```
+
+## Change over time: full grocery stores in Wards 7 & 8, 2005–2025
+
+```{r}
+#| label: fig-dc-trend
+#| fig-cap: "Number of SNAP-authorized full grocery stores in Wards 7 and 8 vs. the rest of DC, counted on December 31 of each year."
+#| fig-width: 8
+#| fig-height: 4.5
+dc_periods <- dc_all_sf |>
+  filter(full_grocery) |>
+  mutate(area = if_else(lengths(st_intersects(geometry, east_sf)) > 0,
+                        "Wards 7 & 8", "Rest of DC")) |>
+  st_drop_geometry()
+
+trend_df <- expand_grid(year = 2005:2025, area = c("Wards 7 & 8", "Rest of DC")) |>
+  rowwise() |>
+  mutate(stores = {
+    ref <- as.Date(paste0(year, "-12-31"))
+    sum(dc_periods$area == area &
+        dc_periods$auth_date <= ref &
+        (is.na(dc_periods$end_date) | dc_periods$end_date > ref))
+  }) |>
+  ungroup()
+
+ggplot(trend_df, aes(x = year, y = stores, color = area)) +
+  geom_line(linewidth = 1) +
+  geom_point() +
+  scale_color_manual(values = c("Wards 7 & 8" = "#D55E00",
+                                "Rest of DC" = "#3B6E8F"), name = NULL) +
+  labs(x = NULL, y = "Full grocery stores") +
+  theme_classic() +
+  theme(legend.position = "bottom")
+```
+
+## Key numbers for the text
+
+```{r}
+#| label: key-numbers
+key_numbers <- list(
+  n_top_tier   = sum(states_sf$cost_share == 0.15),
+  cost_shift_b = round(sum(states_sf$est_cost) / 1e9, 1),
+  moran_I      = round(unname(cost_moran$statistic), 2),
+  moran_p      = round(cost_moran$p.value, 3),
+  obs_share    = round(obs_share * 100, 1),
+  exp_share    = round(mean(sim_shares) * 100, 1),
+  rlabel_p     = round(rlabel_p, 3),
+  obs_east     = obs_east,
+  exp_east     = round(mean(sim_east), 1),
+  east_p       = round(east_p, 3),
+  obs_dist     = round(obs_dist),
+  exp_dist     = round(mean(sim_dist)),
+  dist_p       = round(dist_p, 3),
+  pcf_p        = round(pcf_test$p.value, 3)
+)
+str(key_numbers)
+```
